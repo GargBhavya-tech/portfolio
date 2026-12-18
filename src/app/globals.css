@@ -1,0 +1,206 @@
+@import "tailwindcss";
+
+/* Theme switch: data-theme="night" (default) | "day" (recruiter mode). See DESIGN.md. */
+@custom-variant day (&:where([data-theme="day"], [data-theme="day"] *));
+
+:root,
+[data-theme="night"] {
+  --bg: #07080b;
+  --surface: #0e1116;
+  --line: #1e242d;
+  --fg: #e8ecf1;
+  --muted: #8a93a0;
+  --scan: #5cf2ff;
+  --hot: #ff5a1f;
+  --on-hot: #07080b;
+  color-scheme: dark;
+}
+
+[data-theme="day"] {
+  --bg: #f4f3ef;
+  --surface: #ffffff;
+  --line: #dad8d1;
+  --fg: #0b0d10;
+  --muted: #565e68;
+  --scan: #00768a;
+  --hot: #c43c06;
+  --on-hot: #ffffff;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-scan: var(--scan);
+  --color-hot: var(--hot);
+  --color-on-hot: var(--on-hot);
+
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
+
+  --radius-sm: 2px;
+  --radius-deck: 999px;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+:root {
+  --dur-fast: 140ms;
+  --dur-base: 280ms;
+  --dur-slow: 600ms;
+  --dur-scene: 1200ms;
+}
+
+/* ---------- type scale ---------- */
+@utility text-display {
+  font-size: clamp(3rem, 9vw, 9rem);
+  line-height: 0.88;
+  letter-spacing: -0.035em;
+  font-weight: 800;
+  font-stretch: 125%;
+}
+@utility text-h1 {
+  font-size: clamp(2.25rem, 5.5vw, 4.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.025em;
+  font-weight: 750;
+  font-stretch: 112%;
+}
+@utility text-h2 {
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+  font-weight: 650;
+  font-stretch: 105%;
+}
+@utility text-h3 {
+  font-size: 1.25rem;
+  line-height: 1.2;
+  font-weight: 600;
+}
+@utility text-body {
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+@utility text-label {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+}
+
+/* ---------- base ---------- */
+html {
+  background: var(--bg);
+}
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  transition:
+    background-color var(--dur-base) var(--ease-out),
+    color var(--dur-base) var(--ease-out);
+}
+::selection {
+  background: var(--hot);
+  color: var(--on-hot);
+}
+:focus-visible {
+  outline: 2px solid var(--scan);
+  outline-offset: 3px;
+}
+
+/* ---------- section themes: the page changes colour as you move through it ---------- */
+/* "paper" = a cream survey sheet; tokens cascade so every component inside re-skins itself */
+.paper {
+  --bg: #ece9e0;
+  --surface: #f6f4ee;
+  --line: #d2cdbf;
+  --fg: #0b0d10;
+  --muted: #565b62;
+  --scan: #00768a;
+  --hot: #c43c06;
+  --on-hot: #ffffff;
+  background: var(--bg);
+  color: var(--fg);
+  color-scheme: light;
+}
+
+/* ---------- editorial type: serif italic words inside heavy sans lines ---------- */
+@utility text-mega {
+  font-size: clamp(3.5rem, 13vw, 13rem);
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+  font-weight: 800;
+  font-stretch: 125%;
+}
+@utility serif-i {
+  font-family: var(--font-instrument), ui-serif, Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-stretch: 100%;
+  letter-spacing: -0.01em;
+}
+
+/* ---------- marquee ---------- */
+@keyframes marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+/* ---------- smooth scroll (Lenis) + reticle cursor ---------- */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+@media (pointer: fine) {
+  html.has-reticle,
+  html.has-reticle * {
+    cursor: none;
+  }
+}
+
+/* ---------- motif: scan sweep (runs once when .is-scanned is added) ---------- */
+.scan-sweep {
+  position: relative;
+  overflow: hidden;
+}
+.scan-sweep::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: var(--scan);
+  box-shadow: 0 0 12px var(--scan);
+  opacity: 0;
+  pointer-events: none;
+}
+.scan-sweep.is-scanned::after {
+  animation: sweep var(--dur-scene) var(--ease-in-out) 1 forwards;
+}
+@keyframes sweep {
+  0% { transform: translateY(0); opacity: 1; }
+  92% { opacity: 1; }
+  100% { transform: translateY(var(--sweep-h, 300px)); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+  .scan-sweep::after { display: none; }
+}
